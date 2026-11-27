@@ -222,7 +222,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
   <section id="v-home" hidden>
     <div class="hero" hidden>
-      <div class="h-kick">Torik Sports · Bella Vista</div>
+      <div class="h-kick">Torik Sports · San Telmo</div>
       <div class="h-row">
         <h1 class="h-title" id="hTitle">Indumentaria<br>y hockey</h1>
         
@@ -237,6 +237,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <div class="promos" id="promos"></div>
       <div class="pnote">El descuento de la promo se aplica cuando confirmamos tu pedido por WhatsApp. Válido hasta agotar stock.</div>
     </div>
+    <div id="palosWrap"><div class="sec"><div><h2>Palos de <em>hockey</em></h2><p id="palosP"></p></div><button type="button" class="seeall" data-gocat="HOCKEY">Ver todos →</button></div>
+    <div class="grid" id="palos"></div></div>
     <div class="sec"><div><h2>Las más <em>buscadas</em></h2><p>Lo que más se está llevando la gente.</p></div><button type="button" class="seeall" data-go="cat">Ver todo →</button></div>
     <div class="grid" id="feat"></div>
     <div class="sec"><div><h2>Menos de <em>$10.000</em></h2><p id="cheapP"></p></div><button type="button" class="seeall" data-filter="cheap">Ver todas →</button></div>
@@ -297,10 +299,10 @@ function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let cart={}; try{cart=JSON.parse(load('tk-pedido'))||{}}catch(e){}
 const ALIAS='TORIKSPORTS';
-const PICKUP='Av. Senador Morón 2197, Local 2 · Bella Vista Plaza';
-const MAPS='https://www.google.com/maps/search/?api=1&query=Av.+Senador+Mor%C3%B3n+2197+Bella+Vista+Buenos+Aires';
+const PICKUP='Showroom San Telmo, Perú 359, CABA';
+const MAPS='https://www.google.com/maps/search/?api=1&query=Per%C3%BA+359+San+Telmo+CABA';
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-const pickHTML=`<a class="pickup" href="${MAPS}" target="_blank" rel="noopener">${PIN}<span><small>Retiro en el local</small><b>${PICKUP}</b><em>Ver en el mapa →</em></span></a>`;
+const pickHTML=`<a class="pickup" href="${MAPS}" target="_blank" rel="noopener">${PIN}<span><small>Retiro en el showroom</small><b>${PICKUP}</b><em>Ver en el mapa →</em></span></a>`;
 let info={nombre:'',tel:'',obs:'',pago:'',entrega:'',zona:''}; try{info=Object.assign(info,JSON.parse(load('tk-datos'))||{})}catch(e){}
 const kSku=k=>k.split('|')[0], kOpt=k=>k.includes('|')?k.slice(k.indexOf('|')+1):null;
 const stockK=k=>{const p=BY[kSku(k)];if(!p)return 0;const o=kOpt(k);if(!o)return p.stock;const v=(p.vars||[]).find(v=>v[1]===o);return v?v[2]:0};
@@ -312,7 +314,7 @@ const ahorro=()=>0;
 function addK(k,n){const q=(cart[k]||0)+n;if(q<=0)delete cart[k];else cart[k]=Math.min(q,stockK(k));save()}
 
 const FEATURED=["10002"];
-const CAT_URL='https://claude.ai/artifact/6NpR9f2E199TKjKbgTBnTR';
+const CAT_URL='https://torik-tienda.vercel.app';
 const CHEAP=10000;
 // Promos: m = condición para saber qué productos entran
 const PROMOS=[
@@ -396,7 +398,7 @@ function renderPed(){
     <label class="field" for="f-tel">Teléfono<input class="inp" id="f-tel" data-f="tel" value="${esc(info.tel)}" inputmode="tel" autocomplete="tel"></label>
     <div class="field">Entrega
       <div class="pagos" role="radiogroup" aria-label="Entrega">
-        <button type="button" class="pago" role="radio" data-entrega="Retiro" aria-checked="${info.entrega==='Retiro'}"><b>Retiro en el local</b><small>Bella Vista Plaza</small></button>
+        <button type="button" class="pago" role="radio" data-entrega="Retiro" aria-checked="${info.entrega==='Retiro'}"><b>Retiro en el showroom</b><small>San Telmo, Perú 359</small></button>
         <button type="button" class="pago" role="radio" data-entrega="Envío" aria-checked="${info.entrega==='Envío'}"><b>Envío</b><small>A coordinar por WhatsApp</small></button>
       </div>
     </div>
@@ -429,19 +431,23 @@ const pick=(f,n)=>P.filter(p=>p.stock>0&&f(p)).sort(recSort).slice(0,n);
 function renderHome(){
   const inS=P.filter(p=>p.stock>0), maxOff=Math.max(0,...inS.map(offOf)), minOff=Math.min(...inS.map(offOf));
   const cn=cats.map(c=>esc(cap(c))); $('hTitle').innerHTML=cn.length===1?cn[0]:cn.length===2?cn[0]+'<br>y '+cn[1].toLowerCase():'Todo para<br>tu deporte';
-  $('hStats').innerHTML=`<span>${inS.length} productos con stock</span><span>Desde ${fmt(Math.min(...inS.map(p=>p.price)))}</span><span>Retiro en Bella Vista</span>`;
-  $('trust').innerHTML=`<a class="tr" href="${MAPS}" target="_blank" rel="noopener">${PIN}<span><b>Retiro en el local</b>Bella Vista Plaza</span></a>
+  $('hStats').innerHTML=`<span>${inS.length} productos con stock</span><span>Desde ${fmt(Math.min(...inS.map(p=>p.price)))}</span><span>Retiro en San Telmo</span>`;
+  $('trust').innerHTML=`<a class="tr" href="${MAPS}" target="_blank" rel="noopener">${PIN}<span><b>Retiro en el showroom</b>San Telmo, Perú 359</span></a>
     <div class="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b>Envíos</b>A coordinar</span></div>
     <div class="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Efectivo o transferencia</b>Alias ${ALIAS}</span></div>
     <div class="tr">${WAICON.replace('<svg','<svg style="color:var(--wa)"')}<span><b>Pedí por WhatsApp</b>Te respondemos ahí</span></div>`;
   $('promoWrap').hidden=!PROMOS.length;
   $('promos').innerHTML=PROMOS.map(x=>`<div class="promo"><span class="pk">Promo</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p><button type="button" data-promo="${x.id}">Ver productos →</button></div>`).join('');
-  const feat=[...FEATURED.map(s=>BY[s]).filter(p=>p&&p.stock>0),...pick(p=>!FEATURED.includes(p.sku)&&hasF(p)&&p.stock>2,8)].slice(0,8);
+  const isPalo=p=>p.sub==='PALOS';
+  const palos=P.filter(p=>p.stock>0&&isPalo(p)).sort((a,b)=>hasF(b)-hasF(a)||b.price-a.price);
+  $('palosWrap').hidden=!palos.length; $('palos').innerHTML=palos.map(card).join('');
+  $('palosP').textContent=`${palos.length} modelo${palos.length===1?'':'s'} disponible${palos.length===1?'':'s'}.`;
+  const feat=[...FEATURED.map(s=>BY[s]).filter(p=>p&&p.stock>0&&!isPalo(p)),...pick(p=>!FEATURED.includes(p.sku)&&!isPalo(p)&&hasF(p)&&p.stock>2,8)].slice(0,8);
   $('feat').innerHTML=feat.map(card).join('');
   const cheapN=P.filter(p=>p.stock>0&&p.price<CHEAP).length;
   $('cheapP').textContent=`${cheapN} productos para sumar al pedido.`;
   $('cheap').innerHTML=pick(p=>p.price<CHEAP&&!feat.includes(p),4).map(card).join('');
-  $('last').innerHTML=pick(p=>p.stock<=2&&!feat.includes(p),8).map(card).join('');
+  $('last').innerHTML=pick(p=>p.stock<=2&&!isPalo(p)&&!feat.includes(p),8).map(card).join('');
   $('sports').innerHTML=cats.map(c=>`<button type="button" class="sport" data-gocat="${esc(c)}"><b>${esc(cap(c))}</b><small>${P.filter(p=>p.cat===c&&p.stock>0).length} con stock</small></button>`).join('');
 }
 function render(){
